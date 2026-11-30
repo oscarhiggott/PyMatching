@@ -123,3 +123,18 @@ def test_self_loop_to_networkx():
     assert list(g.edges(data=True)) == [(0, 0, {'fault_ids': set(), 'weight': 3.0, 'error_probability': -1.0}),
                                         (1, 1, {'fault_ids': set(), 'weight': 2.0, 'error_probability': -1.0}),
                                         (1, 2, {'fault_ids': set(), 'weight': 1.0, 'error_probability': -1.0})]
+
+
+def test_networkx_roundtrip_with_isolated_nodes():
+    graph = nx.Graph()
+    graph.add_nodes_from(range(4))
+    graph.add_edge(0, 1)
+    graph.nodes[3]['is_boundary'] = True
+    original = Matching(graph)
+    exported = original.to_networkx()
+    assert set(nx.isolates(exported)) == {2, 3}
+    assert exported.nodes[2]['is_boundary'] is False
+    assert exported.nodes[3]['is_boundary'] is True
+    restored = Matching(exported)
+    assert restored.num_detectors == original.num_detectors
+    assert restored.boundary == original.boundary
