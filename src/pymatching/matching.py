@@ -1678,6 +1678,7 @@ class Matching:
                 has_virtual_boundary = True
             else:
                 graph.add_edge(u, v, **data)
+        graph.add_nodes_from(range(num_nodes))
         boundary = self.boundary
         for i in graph.nodes:
             is_boundary = i in boundary
