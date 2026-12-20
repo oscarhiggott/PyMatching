@@ -34,6 +34,17 @@ TEST(StimIO, MergeWeights) {
     ASSERT_FLOAT_EQ(merge_weights_via_probabilities(25, -24), pm::merge_weights(25, -24));
     ASSERT_FLOAT_EQ(merge_weights_via_probabilities(-1, -2), pm::merge_weights(-1, -2));
     ASSERT_FLOAT_EQ(pm::merge_weights(1000, 0), 0);
+
+    double w_001 = pm::to_weight_for_correlations(0.01);
+    double w_near_half = pm::to_weight_for_correlations(0.499999999999);
+    double merged_ab = pm::merge_weights(pm::merge_weights(w_001, w_near_half), w_near_half);
+    double merged_ba = pm::merge_weights(pm::merge_weights(w_near_half, w_near_half), w_001);
+    ASSERT_GT(merged_ab, 0.0);
+    ASSERT_GT(merged_ba, 0.0);
+    ASSERT_NEAR(merged_ab, 7.839653135233803e-24, 1e-36);
+    ASSERT_NEAR(merged_ab, merged_ba, 1e-36);
+    ASSERT_NEAR(pm::merge_weights(1e-12, 1e-12), 5e-25, 1e-37);
+    ASSERT_NEAR(pm::merge_weights(-1e-12, 1e-12), -5e-25, 1e-37);
 }
 
 TEST(UserGraph, ConstructGraph) {

@@ -490,3 +490,35 @@ def test_use_correlations_without_decompose_errors_raises_value_error(tmp_path):
         pymatching.Matching(dem, enable_correlations=True)
     with pytest.raises(ValueError):
         pymatching.Matching.from_detector_error_model_file(dem_file, enable_correlations=True)
+
+
+def test_correlated_decoding_reordered_near_half_probability_errors():
+    stim = pytest.importorskip("stim")
+    dem_1 = stim.DetectorErrorModel("""
+        error(0.1) D0 D1 L0
+        error(0.01) D0 D1 L0 ^ D2 D3
+        error(0.499999999999) D2 D3
+        error(0.499999999999) D2 D3
+    """)
+    dem_2 = stim.DetectorErrorModel("""
+        error(0.1) D0 D1 L0
+        error(0.499999999999) D2 D3
+        error(0.499999999999) D2 D3
+        error(0.01) D0 D1 L0 ^ D2 D3
+    """)
+    m1 = Matching.from_detector_error_model(dem_1, enable_correlations=True)
+    m2 = Matching.from_detector_error_model(dem_2, enable_correlations=True)
+    w1 = m1.get_edge_data(2, 3)["weight"]
+    w2 = m2.get_edge_data(2, 3)["weight"]
+    assert w1 > 0.0
+    assert w2 > 0.0
+    assert w1 == pytest.approx(w2, rel=1e-12)
+
+    syndromes = np.array(
+        [[0, 0, 0, 0], [1, 1, 0, 0], [0, 0, 1, 1], [1, 1, 1, 1]],
+        dtype=np.uint8,
+    )
+    preds_1 = m1.decode_batch(syndromes, enable_correlations=True)
+    preds_2 = m2.decode_batch(syndromes, enable_correlations=True)
+    assert np.array_equal(preds_1, preds_2)
+    assert np.array_equal(m1.decode([0, 0, 0, 0], enable_correlations=True), np.array([0], dtype=np.uint8))
