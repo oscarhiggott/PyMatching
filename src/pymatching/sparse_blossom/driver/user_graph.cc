@@ -14,6 +14,9 @@
 
 #include "pymatching/sparse_blossom/driver/user_graph.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "pymatching/rand/rand_gen.h"
 #include "pymatching/sparse_blossom/driver/implied_weights.h"
 
@@ -31,9 +34,14 @@ double pm::to_weight_for_correlations(double probability) {
 }
 
 double pm::merge_weights(double a, double b) {
-    auto sgn = std::copysign(1, a) * std::copysign(1, b);
-    auto signed_min = sgn * std::min(std::abs(a), std::abs(b));
-    return signed_min + std::log(1 + std::exp(-std::abs(a + b))) - std::log(1 + std::exp(-std::abs(a - b)));
+    double abs_a = std::abs(a);
+    double abs_b = std::abs(b);
+    if (abs_a <= 1.0 || abs_b <= 1.0) {
+        return 2.0 * std::atanh(std::tanh(0.5 * a) * std::tanh(0.5 * b));
+    }
+    auto sgn = std::copysign(1.0, a) * std::copysign(1.0, b);
+    auto signed_min = sgn * std::min(abs_a, abs_b);
+    return signed_min + std::log1p(std::exp(-std::abs(a + b))) - std::log1p(std::exp(-std::abs(a - b)));
 }
 
 pm::UserNode::UserNode() : is_boundary(false) {
