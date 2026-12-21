@@ -524,14 +524,16 @@ class Matching:
         )
 
     def decode_to_matched_dets_array(self,
-                                     syndrome: Union[np.ndarray, List[bool], List[int]]
+                                     syndrome: Union[np.ndarray, List[bool], List[int]],
+                                     *,
+                                     enable_correlations: bool = False
                                      ) -> np.ndarray:
         """
         Decode the syndrome `syndrome` using minimum-weight perfect matching, returning the pairs of
         matched detection events (or detection events matched to the boundary) as a 2D numpy array.
         Each pair of matched detection events returned by this method corresponds to a shortest path
         between the detection events in the solution to the problem: if you instead want the set of
-        all edges in the solution (pairs of detector nodes), use `Matching.decode_to_edges` instead.
+        all edges in the solution (pairs of detector nodes), use `Matching.decode_to_edges_array` instead.
         Note that, unlike `Matching.decode`, `Matching.decode_batch` and `Matching.decode_to_edges_array`,
         this method currently only supports non-negative edge weights.
 
@@ -545,11 +547,15 @@ class Matching:
             (modulo 2) between the (noisy) measurement of stabiliser `i` in time
             step `j+1` and time step `j` (for the case where the matching graph is
             constructed from a check matrix with `repetitions>1`).
+        enable_correlations : bool, optional
+            If True, return the pairs from the second pass of correlated matching.
+            This requires loading the Stim circuit or detector error model with
+            `enable_correlations=True`. Defaults to False.
 
         Returns
         -------
         numpy.ndarray
-            An 2D array `pairs` giving the endpoints of the paths between detection events in the solution of the
+            A 2D array `pairs` giving the endpoints of the paths between detection events in the solution of the
             matching. If there are `num_paths` paths then the shape of `pairs` is `pairs.shape=(num_paths, 2)`, and
             path `i` starts at detection event `pairs[i,0]` and ends at detection event `pairs[i,1]`. For a path `i`
             connecting a detection event to the boundary (either a boundary node or the virtual boundary node), then
@@ -572,11 +578,15 @@ class Matching:
          [ 4  6]]
         """
         detection_events = self._syndrome_array_to_detection_events(syndrome)
-        return self._matching_graph.decode_to_matched_detection_events_array(detection_events)
+        return self._matching_graph.decode_to_matched_detection_events_array(
+            detection_events, enable_correlations=enable_correlations
+        )
 
     def decode_to_matched_dets_dict(self,
-                                    syndrome: Union[np.ndarray, List[bool], List[int]]
-                                    ) -> Union[np.ndarray, Tuple[np.ndarray, int]]:
+                                    syndrome: Union[np.ndarray, List[bool], List[int]],
+                                    *,
+                                    enable_correlations: bool = False
+                                    ) -> Dict[int, Optional[int]]:
         """
         Decode the syndrome `syndrome` using minimum-weight perfect matching, returning a dictionary
         giving the detection event that each detection event was matched to (or None if it was matched
@@ -593,6 +603,10 @@ class Matching:
             (modulo 2) between the (noisy) measurement of stabiliser `i` in time
             step `j+1` and time step `j` (for the case where the matching graph is
             constructed from a check matrix with `repetitions>1`).
+        enable_correlations : bool, optional
+            If True, return the pairs from the second pass of correlated matching.
+            This requires loading the Stim circuit or detector error model with
+            `enable_correlations=True`. Defaults to False.
 
         Returns
         -------
@@ -618,7 +632,9 @@ class Matching:
         {0: None, 3: 4, 4: 3}
         """
         detection_events = self._syndrome_array_to_detection_events(syndrome)
-        return self._matching_graph.decode_to_matched_detection_events_dict(detection_events)
+        return self._matching_graph.decode_to_matched_detection_events_dict(
+            detection_events, enable_correlations=enable_correlations
+        )
 
     def draw(self) -> None:
         """Draw the matching graph using matplotlib

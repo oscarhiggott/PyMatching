@@ -247,13 +247,22 @@ void pm::decode_detection_events(
     }
 }
 
-void pm::decode_detection_events_to_match_edges(pm::Mwpm& mwpm, const std::vector<uint64_t>& detection_events) {
+void pm::decode_detection_events_to_match_edges(
+    pm::Mwpm& mwpm, const std::vector<uint64_t>& detection_events, bool edge_correlations) {
     if (mwpm.flooder.negative_weight_sum != 0)
         throw std::invalid_argument(
             "Decoding to matched detection events not supported for graphs containing edges with negative weights.");
+    if (edge_correlations) {
+        std::vector<int64_t> edges;
+        decode_detection_events_to_edges(mwpm, detection_events, edges);
+        // The second pass only extracts endpoints, so it never searches for paths.
+        mwpm.flooder.graph.reweight_for_edges(edges);
+    }
     process_timeline_until_completion(mwpm, detection_events);
     mwpm.flooder.match_edges.clear();
     shatter_blossoms_for_all_detection_events_and_extract_match_edges(mwpm, detection_events);
+    if (edge_correlations)
+        mwpm.flooder.graph.undo_reweights();
 }
 
 void flip_edge(const pm::SearchGraphEdge& edge) {
