@@ -257,17 +257,15 @@ class Matching:
 
         Returns
         -------
-        correction : numpy.ndarray or list[int]
-            A 1D numpy array of ints giving the minimum-weight correction operator as a
-            binary vector. The number of elements in `correction` is one greater than
-            the largest fault ID. The ith element of `correction` is 1 if the
-            minimum-weight perfect matching (MWPM) found by PyMatching contains an odd
-            number of edges that have `i` as one of the `fault_ids`, and is 0 otherwise.
-            If each edge in the matching graph is assigned a unique integer in its
-            `fault_ids` attribute, then the locations of nonzero entries in `correction`
-            correspond to the edges in the MWPM. However, `fault_ids` can instead be used,
-            for example, to store IDs of the physical or logical frame changes that occur
-            when an edge flips (see the documentation for ``Matching.add_edge`` for more information).
+        correction : numpy.ndarray
+            A binary array of shape ``(self.num_fault_ids,)``. Entry ``i`` is 1 if an odd
+            number of edges in the minimum-weight perfect matching have ``i`` in
+            their ``fault_ids``, and 0 otherwise.
+
+            For a check matrix, each bit corresponds to a column of the check
+            matrix by default. If ``faults_matrix`` is supplied, each bit instead
+            corresponds to a row of ``faults_matrix``. For a detector error model,
+            each bit predicts whether the corresponding logical observable flipped.
         weight : float
             Present only if `return_weight==True`.
             The sum of the weights of the edges in the minimum-weight perfect
@@ -292,10 +290,15 @@ class Matching:
         >>> m.decode(z)
         array([1, 1, 0, 0, 0], dtype=uint8)
 
-        Each bit in the correction provided by ``Matching.decode`` corresponds to a
-        fault_ids. The index of a bit in a correction corresponds to its fault_ids.
-        For example, here an error on edge (0, 1) flips fault_ids 2 and 3, as
-        inferred by the minimum-weight correction:
+        To predict a single logical observable, supply its support as one row of
+        ``faults_matrix``. The same syndrome now gives a correction of shape ``(1,)``:
+
+        >>> m = pymatching.Matching.from_check_matrix(check_matrix, faults_matrix=[[1, 0, 0, 0, 0]])
+        >>> m.decode(z)
+        array([1], dtype=uint8)
+
+        When building a graph edge by edge, an edge can flip multiple fault IDs.
+        Here the correction uses edge (0, 1), which flips fault IDs 2 and 3:
 
         >>> import pymatching
         >>> m = pymatching.Matching()
