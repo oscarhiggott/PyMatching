@@ -19,6 +19,33 @@ from pymatching import Matching
 from pymatching._cpp_pymatching import MatchingGraph
 
 
+def test_generated_path_without_payloads():
+    rx = pytest.importorskip("rustworkx")
+    graph = rx.generators.path_graph(3)
+    matching = Matching(graph)
+
+    assert matching.num_detectors == 3
+    assert matching.boundary == set()
+    assert matching.num_fault_ids == 0
+    _, weight = matching.decode([1, 0, 1], return_weight=True)
+    assert weight == 2
+
+
+def test_none_edge_preserves_other_payloads():
+    rx = pytest.importorskip("rustworkx")
+    graph = rx.PyGraph()
+    graph.add_nodes_from([{}, {}, {"is_boundary": True}])
+    graph.add_edge(0, 1, None)
+    graph.add_edge(1, 2, {"weight": 2, "fault_ids": 0})
+    matching = Matching(graph)
+
+    assert matching.boundary == {2}
+    correction, weight = matching.decode([1, 0], return_weight=True)
+    assert np.array_equal(correction, [1])
+    assert weight == 3
+    assert graph.get_edge_data(0, 1) is None
+
+
 def test_boundary_from_rustworkx():
     rx = pytest.importorskip("rustworkx")
     g = rx.PyGraph()

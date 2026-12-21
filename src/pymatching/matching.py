@@ -1585,7 +1585,9 @@ class Matching:
         Parameters
         ----------
         graph : rustworkx.PyGraph
-            Each edge in the rustworkx graph can have dictionary payload with keys
+            A node or edge with a ``None`` payload is treated as having an empty
+            dictionary. Set ``is_boundary=True`` in a node's dictionary to mark it
+            as a boundary node. Each edge can have a dictionary payload with keys
             ``fault_ids``, ``weight`` and ``error_probability``. ``fault_ids`` should be
             an int or a set of ints. Each fault id corresponds to a self-inverse fault
             that is flipped when the corresponding edge is flipped. These self-inverse
@@ -1626,13 +1628,19 @@ class Matching:
             raise ImportError("rustworkx must be installed to use Matching.load_from_rustworkx")
         if not isinstance(graph, rx.PyGraph):
             raise TypeError("G must be a rustworkx graph")
-        boundary = {i for i in graph.node_indices() if graph[i].get("is_boundary", False)}
+        boundary = set()
+        for i in graph.node_indices():
+            node = graph[i]
+            if node is not None and node.get("is_boundary", False):
+                boundary.add(i)
         num_nodes = len(graph)
         num_fault_ids = 0 if min_num_fault_ids is None else min_num_fault_ids
         g = _cpp_pm.MatchingGraph(num_nodes, num_fault_ids)
         g.set_boundary(boundary)
         for (u, v, attr) in graph.weighted_edge_list():
             u, v = int(u), int(v)
+            if attr is None:
+                attr = {}
             if "fault_ids" in attr and "qubit_id" in attr:
                 raise ValueError("Both `fault_ids` and `qubit_id` were provided as edge attributes, however use "
                                  "of `qubit_id` has been deprecated in favour of `fault_ids`. Please only supply "
