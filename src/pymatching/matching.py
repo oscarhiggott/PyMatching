@@ -1537,7 +1537,6 @@ class Matching:
         boundary = {i for i, attr in graph.nodes(data=True)
                     if attr.get("is_boundary", False)}
         num_nodes = graph.number_of_nodes()
-        all_fault_ids = set()
         num_fault_ids = 0 if min_num_fault_ids is None else min_num_fault_ids
         g = _cpp_pm.MatchingGraph(num_nodes, num_fault_ids)
         g.set_boundary(boundary)
@@ -1562,7 +1561,6 @@ class Matching:
                     raise TypeError(
                         "fault_ids property must be an int or a set of int"
                         " (or convertible to a set), not {}".format(fault_ids))
-            all_fault_ids = all_fault_ids | fault_ids
             weight = attr.get("weight", 1)  # Default weight is 1 if not provided
             e_prob = attr.get("error_probability", -1)
             # Note: NetworkX graphs do not support parallel edges (merge strategy is redundant)
