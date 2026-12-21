@@ -219,11 +219,11 @@ void pm_pybind::pybind_user_graph_methods(py::module &m, py::class_<pm::UserGrap
         "enable_correlations"_a = false);
     g.def(
         "decode_to_matched_detection_events_array",
-        [](pm::UserGraph &self, const py::array_t<uint64_t> &detection_events) {
-            auto &mwpm = self.get_mwpm();
+        [](pm::UserGraph &self, const py::array_t<uint64_t> &detection_events, bool enable_correlations) {
+            auto &mwpm = enable_correlations ? self.get_mwpm_with_search_graph() : self.get_mwpm();
             std::vector<uint64_t> detection_events_vec(
                 detection_events.data(), detection_events.data() + detection_events.size());
-            pm::decode_detection_events_to_match_edges(mwpm, detection_events_vec);
+            pm::decode_detection_events_to_match_edges(mwpm, detection_events_vec, enable_correlations);
             py::ssize_t num_edges = (py::ssize_t)(mwpm.flooder.match_edges.size());
             py::array_t<int64_t> match_edges = py::array_t<int64_t>(num_edges * 2);
             py::buffer_info buff = match_edges.request();
@@ -243,7 +243,8 @@ void pm_pybind::pybind_user_graph_methods(py::module &m, py::class_<pm::UserGrap
             match_edges.resize({(py::ssize_t)num_edges, (py::ssize_t)2});
             return match_edges;
         },
-        "detection_events"_a);
+        "detection_events"_a,
+        "enable_correlations"_a = false);
     g.def(
         "decode_batch",
         [](pm::UserGraph &self,
@@ -340,11 +341,11 @@ void pm_pybind::pybind_user_graph_methods(py::module &m, py::class_<pm::UserGrap
         "enable_correlations"_a = false);
     g.def(
         "decode_to_matched_detection_events_dict",
-        [](pm::UserGraph &self, const py::array_t<uint64_t> &detection_events) {
-            auto &mwpm = self.get_mwpm();
+        [](pm::UserGraph &self, const py::array_t<uint64_t> &detection_events, bool enable_correlations) {
+            auto &mwpm = enable_correlations ? self.get_mwpm_with_search_graph() : self.get_mwpm();
             std::vector<uint64_t> detection_events_vec(
                 detection_events.data(), detection_events.data() + detection_events.size());
-            pm::decode_detection_events_to_match_edges(mwpm, detection_events_vec);
+            pm::decode_detection_events_to_match_edges(mwpm, detection_events_vec, enable_correlations);
             py::dict match_dict;
             // Convert match edges to a vector of int64_t
             for (auto &e : mwpm.flooder.match_edges) {
@@ -360,7 +361,8 @@ void pm_pybind::pybind_user_graph_methods(py::module &m, py::class_<pm::UserGrap
             }
             return match_dict;
         },
-        "detection_events"_a);
+        "detection_events"_a,
+        "enable_correlations"_a = false);
     g.def("get_edges", [](const pm::UserGraph &self) {
         py::list edges;
 

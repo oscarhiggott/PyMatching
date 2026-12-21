@@ -70,7 +70,9 @@ void decode_detection_events(
 /// Decode detection events using a Mwpm object and vector of detection event indices
 /// Returns the compressed edges in the matching: the pairs of detection events that are
 /// matched to each other via paths.
-void decode_detection_events_to_match_edges(pm::Mwpm& mwpm, const std::vector<uint64_t>& detection_events);
+/// With edge_correlations, the pairs come from the second pass.
+void decode_detection_events_to_match_edges(
+    pm::Mwpm& mwpm, const std::vector<uint64_t>& detection_events, bool edge_correlations = false);
 
 /// Decode detection events using a Mwpm object and vector of detection event indices.
 /// Returns the edges in the matching: these are pairs of *detectors* forming *edges* in the

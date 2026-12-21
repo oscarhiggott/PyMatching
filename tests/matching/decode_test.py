@@ -400,6 +400,26 @@ def test_decode_to_edges_with_correlations():
     assert np.array_equal(edges, expected_edges)
 
 
+def test_decode_to_matched_dets_with_correlations():
+    stim = pytest.importorskip("stim")
+    dem = stim.DetectorErrorModel("""
+        error(0.01) D0 D1 ^ D2 D4
+        error(0.3) D4 D3
+        error(0.2) D2
+        error(0.2) D3
+    """)
+    m = Matching.from_detector_error_model(dem, enable_correlations=True)
+    syndrome = [1, 1, 1, 1, 0]
+    # The forced 0-1 match makes the path 2-4-3 cheaper than two boundary edges.
+    plain = {0: 1, 1: 0, 2: None, 3: None}
+    assert m.decode_to_matched_dets_dict(syndrome) == plain
+    pairs = m.decode_to_matched_dets_array(syndrome, enable_correlations=True)
+    assert sorted(map(sorted, pairs)) == [[0, 1], [2, 3]]
+    assert m.decode_to_matched_dets_dict(syndrome, enable_correlations=True) == {0: 1, 1: 0, 2: 3, 3: 2}
+    # Reweighting must not affect subsequent uncorrelated calls.
+    assert m.decode_to_matched_dets_dict(syndrome) == plain
+
+
 def test_correlated_matching_handles_single_detector_components():
     stim = pytest.importorskip("stim")
     p = 0.1
@@ -467,6 +487,10 @@ def test_use_correlations_with_uncorrelated_dem_load_raises_value_error(tmp_path
             m.decode_batch(shots=shots, return_weights=False, enable_correlations=True)
         with pytest.raises(ValueError):
             m.decode_to_edges_array(shots[0], enable_correlations=True)
+        with pytest.raises(ValueError):
+            m.decode_to_matched_dets_array(shots[0], enable_correlations=True)
+        with pytest.raises(ValueError):
+            m.decode_to_matched_dets_dict(shots[0], enable_correlations=True)
         with pytest.raises(ValueError):
             m.decode(shots[0], enable_correlations=True)
 
