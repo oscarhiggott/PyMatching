@@ -1463,10 +1463,9 @@ class Matching:
             then the ``add_noise`` method can be used to simulate noise and
             flip edges independently in the graph.
         min_num_fault_ids: int
-            Sets the minimum number of fault ids in the matching graph. Let `max_id` be the maximum fault id assigned to
-            any of the edges in the graph. Then setting this argument will ensure that
-            `Matching.num_fault_ids=max(min_num_fault_ids, max_id)`. Note that `Matching.num_fault_ids` sets the length
-            of the correction array output by `Matching.decode`.
+            Minimum length of the correction array returned by ``Matching.decode``.
+            By default, the length is one more than the largest fault ID on any edge,
+            or zero if no edge has a fault ID. A larger minimum pads the array with zeros.
 
         Examples
         --------
@@ -1515,10 +1514,9 @@ class Matching:
             then the ``add_noise`` method can be used to simulate noise and
             flip edges independently in the graph.
         min_num_fault_ids: int
-            Sets the minimum number of fault ids in the matching graph. Let `max_id` be the maximum fault id assigned to
-            any of the edges in the graph. Then setting this argument will ensure that
-            `Matching.num_fault_ids=max(min_num_fault_ids, max_id)`. Note that `Matching.num_fault_ids` sets the length
-            of the correction array output by `Matching.decode`.
+            Minimum length of the correction array returned by ``Matching.decode``.
+            By default, the length is one more than the largest fault ID on any edge,
+            or zero if no edge has a fault ID. A larger minimum pads the array with zeros.
 
         Examples
         --------
@@ -1603,10 +1601,9 @@ class Matching:
             then the ``add_noise`` method can be used to simulate noise and
             flip edges independently in the graph.
         min_num_fault_ids: int
-            Sets the minimum number of fault ids in the matching graph. Let `max_id` be the maximum fault id assigned to
-            any of the edges in the graph. Then setting this argument will ensure that
-            `Matching.num_fault_ids=max(min_num_fault_ids, max_id)`. Note that `Matching.num_fault_ids` sets the length
-            of the correction array output by `Matching.decode`.
+            Minimum length of the correction array returned by ``Matching.decode``.
+            By default, the length is one more than the largest fault ID on any edge,
+            or zero if no edge has a fault ID. A larger minimum pads the array with zeros.
 
         Examples
         --------
@@ -1762,17 +1759,27 @@ class Matching:
 
     def ensure_num_fault_ids(self, min_num_fault_ids: int) -> None:
         """
-        Set the minimum number of fault ids in the matching graph.
+        Ensure that ``Matching.decode`` returns at least ``min_num_fault_ids`` entries.
 
-        Let `max_id` be the maximum fault id assigned to any of the edges in a `pymatching.Matching` graph `m`.
-        Then setting `m.ensure_num_fault_ids(n)` will ensure that `Matching.num_fault_ids=max(n, max_id)`.
-        Note that `Matching.num_fault_ids` sets the length of the correction array output by `Matching.decode`.
+        If the current length is smaller, additional entries are set to zero.
+        Calling this method with a smaller minimum leaves the length unchanged.
 
         Parameters
         ----------
         min_num_fault_ids: int
-            The required minimum number of fault ids in the matching graph
+            Minimum length of the correction array.
 
+        Examples
+        --------
+        >>> import pymatching
+        >>> m = pymatching.Matching()
+        >>> m.add_edge(0, 1, fault_ids=3)
+        >>> m.decode([1, 1]).tolist()
+        [0, 0, 0, 1]
+        >>> m.ensure_num_fault_ids(6)
+        >>> m.ensure_num_fault_ids(2)
+        >>> m.decode([1, 1]).tolist()
+        [0, 0, 0, 1, 0, 0]
         """
         self._matching_graph.set_min_num_observables(min_num_fault_ids)
 
