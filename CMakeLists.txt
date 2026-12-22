@@ -29,7 +29,7 @@ FetchContent_MakeAvailable(googletest)
 
 FetchContent_Declare(stim
         GIT_REPOSITORY https://github.com/quantumlib/Stim.git 
-        GIT_TAG 1320ad7eac7de34d2e9c70daa44fbc6d84174450)
+        GIT_TAG e2fc1eca7fd21684d433aa5f10f4504ea4860d07)
 FetchContent_MakeAvailable(stim)
 if (NOT (MSVC))
     target_compile_options(libstim PRIVATE -fno-strict-aliasing -fPIC ${ARCH_OPT})
