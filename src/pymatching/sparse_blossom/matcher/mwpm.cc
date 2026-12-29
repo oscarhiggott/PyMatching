@@ -39,7 +39,8 @@ Mwpm &Mwpm::operator=(Mwpm &&other) noexcept {
 Mwpm::Mwpm(Mwpm &&other) noexcept
     : flooder(std::move(other.flooder)),
       node_arena(std::move(other.node_arena)),
-      search_flooder(std::move(other.search_flooder)) {
+      search_flooder(std::move(other.search_flooder)),
+      edges_buffer(std::move(other.edges_buffer)) {
 }
 
 void Mwpm::shatter_descendants_into_matches_and_freeze(AltTreeNode &alt_tree_node) {
@@ -474,6 +475,7 @@ void Mwpm::reset() {
     for (auto &m : search_flooder.graph.nodes)
         m.reset();
     flooder.queue.clear();
+    edges_buffer.clear();
     node_arena.~Arena();
     flooder.region_arena.~Arena();
 }
