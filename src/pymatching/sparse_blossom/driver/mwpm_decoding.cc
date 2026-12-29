@@ -171,10 +171,10 @@ pm::MatchingResult pm::decode_detection_events_for_up_to_64_observables(
         // highest-accuracy reweighting rule for correlated decoding in which we first decode to edges,
         // and then reweight the associated edges conditioned on the assumption that an error occurred
         // at that edge.
-        std::vector<int64_t> edges;
-        decode_detection_events_to_edges(mwpm, detection_events, edges);
-        mwpm.flooder.graph.reweight_for_edges(edges);
-        mwpm.search_flooder.graph.reweight_for_edges(edges);
+        mwpm.edges_buffer.clear();
+        decode_detection_events_to_edges(mwpm, detection_events, mwpm.edges_buffer);
+        mwpm.flooder.graph.reweight_for_edges(mwpm.edges_buffer);
+        mwpm.search_flooder.graph.reweight_for_edges(mwpm.edges_buffer);
     }
 
     process_timeline_until_completion(mwpm, detection_events);
@@ -204,10 +204,10 @@ void pm::decode_detection_events(
         // highest-accuracy reweighting rule for correlated decoding in which we first decode to edges,
         // and then reweight the associated edges conditioned on the assumption that an error occurred
         // at that edge.
-        std::vector<int64_t> edges;
-        decode_detection_events_to_edges(mwpm, detection_events, edges);
-        mwpm.flooder.graph.reweight_for_edges(edges);
-        mwpm.search_flooder.graph.reweight_for_edges(edges);
+        mwpm.edges_buffer.clear();
+        decode_detection_events_to_edges(mwpm, detection_events, mwpm.edges_buffer);
+        mwpm.flooder.graph.reweight_for_edges(mwpm.edges_buffer);
+        mwpm.search_flooder.graph.reweight_for_edges(mwpm.edges_buffer);
     }
 
     size_t num_observables = mwpm.flooder.graph.num_observables;

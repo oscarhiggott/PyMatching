@@ -15,6 +15,9 @@
 #ifndef PYMATCHING2_MWPM_H
 #define PYMATCHING2_MWPM_H
 
+#include <cstdint>
+#include <vector>
+
 #include "pymatching/sparse_blossom/flooder/graph_flooder.h"
 #include "pymatching/sparse_blossom/matcher/alternating_tree.h"
 #include "pymatching/sparse_blossom/search/search_flooder.h"
@@ -42,6 +45,7 @@ struct Mwpm {
     GraphFlooder flooder;
     Arena<AltTreeNode> node_arena;
     SearchFlooder search_flooder;
+    std::vector<int64_t> edges_buffer;
 
     Mwpm();
     explicit Mwpm(GraphFlooder flooder);
